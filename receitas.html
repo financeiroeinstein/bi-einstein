@@ -241,6 +241,95 @@
   .tip-bubble strong { color: #e8eaf0; font-weight: 600; display: block; margin-bottom: .25rem; font-size: .76rem; }
   .tip-bubble .tip-meta { color: #6b7280; font-size: .68rem; margin-top: .3rem; border-top: 1px solid #252b3b; padding-top: .3rem; }
 
+
+  /* ── RELATÓRIO MENSAL (hierárquico) ── */
+  .rel-actions { display:flex; gap:.4rem; align-items:center; }
+  .rel-btn { background:var(--surface2); border:1px solid var(--border); color:var(--text); font-family:var(--font-h);
+             font-size:.7rem; letter-spacing:.04em; padding:.35rem .7rem; border-radius:6px; cursor:pointer; transition:border-color .15s,color .15s; }
+  .rel-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .rel-btn.primary { border-color:var(--accent); color:var(--accent); }
+  .rel-scroll { overflow-x:auto; }
+  #relTable td, #relTable th { padding:.5rem .7rem; white-space:nowrap; }
+  #relTable tr.lv-mes td   { background:var(--surface3); font-weight:700; }
+  #relTable tr.lv-emp td   { background:rgba(26,30,42,.45); }
+  #relTable tr.lv-tipo td  { color:#aeb4c2; font-size:.74rem; }
+  #relTable tr.lv-tipo td.pos, #relTable tr.lv-tipo td.neg, #relTable tr.lv-tipo td.warn,
+  #relTable tr.lv-tipo td.blu, #relTable tr.lv-tipo td.acc { opacity:.85; }
+  #relTable td.desc { font-family:var(--font-h); text-align:left; white-space:nowrap; }
+  #relTable tr.lv-emp td.desc  { padding-left:2.1rem; }
+  #relTable tr.lv-tipo td.desc { padding-left:4.4rem; font-family:var(--font-m); }
+  .rel-tg { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; margin-right:.45rem;
+            border:1px solid var(--border); border-radius:3px; background:var(--surface2); color:var(--text);
+            font-family:var(--font-m); font-size:.7rem; line-height:1; cursor:pointer; vertical-align:middle; }
+  .rel-tg:hover { border-color:var(--accent); color:var(--accent); }
+  .rel-tg.ph { visibility:hidden; }
+  .rel-parcial { font-size:.6rem; color:var(--warn); border:1px solid rgba(255,181,71,.35); border-radius:3px; padding:0 .25rem; margin-left:.35rem; font-family:var(--font-m); }
+  .rel-notas { margin-top:.8rem; font-size:.66rem; color:var(--muted); line-height:1.6; font-family:var(--font-m); }
+  .rel-print-head { display:none; }
+  #relTable tr.grp th { text-align:center; font-size:.62rem; letter-spacing:.09em; color:var(--text); padding:.45rem .7rem; border-bottom:1px solid var(--border); }
+  #relTable tr.grp th span { color:var(--muted); letter-spacing:.02em; text-transform:none; font-weight:400; }
+  #relTable tr.grp th.g1 { border-top:2px solid var(--accent2); }
+  #relTable tr.grp th.g2 { border-top:2px solid var(--warn); }
+  #relTable tr.grp th.g3 { border-top:2px solid var(--danger); }
+  #relTable .g-start { border-left:2px solid #2f3648 !important; }
+  /* Destaque: % Inad. fechamento e % Inad. atual */
+  #relTable td.hl, #relTable th.hl {
+    background-image: linear-gradient(rgba(255,77,106,.10), rgba(255,77,106,.10));
+    border-left: 1px solid rgba(255,77,106,.35); border-right: 1px solid rgba(255,77,106,.35);
+  }
+  #relTable td.hl { font-weight:800; font-size:.86rem; }
+  #relTable tr.lv-tipo td.hl { font-size:.78rem; font-weight:700; opacity:1; }
+  #relTable th.hl { color:#ffb3c0; border-top:2px solid var(--danger); }
+  #relTable tfoot td.hl { background-image: linear-gradient(rgba(255,77,106,.18), rgba(255,77,106,.18)); font-size:.9rem; }
+
+  /* Impressão: só o relatório, fundo branco, A4 paisagem */
+  @media print {
+    @page { size: A4 landscape; margin: 9mm; }
+    body.print-rel { background:#fff !important; color:#111 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    body.print-rel nav, body.print-rel .page-header, body.print-rel .filters, body.print-rel .kpi-strip,
+    body.print-rel .tabs, body.print-rel .tip-bubble, body.print-rel .rel-actions { display:none !important; }
+    body.print-rel .content { padding:0; }
+    body.print-rel .content > .tab-panel:not(#tab-visao) { display:none !important; }
+    body.print-rel #tab-visao { display:block !important; }
+    body.print-rel #tab-visao > *:not(#relCard) { display:none !important; }
+    body.print-rel #relCard { background:#fff; border:none; padding:0; }
+    body.print-rel #relCard .card-title { display:none; }
+    body.print-rel .rel-print-head { display:block; margin-bottom:8px; color:#111; font-family:var(--font-h); }
+    body.print-rel .rel-print-head h1 { font-size:15px; margin-bottom:2px; }
+    body.print-rel .rel-print-head div { font-size:9.5px; color:#444; font-family:var(--font-m); }
+    body.print-rel .rel-scroll { overflow:visible !important; }
+    body.print-rel #relTable table { width:100%; font-size:7.4px; font-family:'JetBrains Mono','Consolas','Courier New',monospace; letter-spacing:-.15px; }
+    body.print-rel #relTable th { font-size:6.6px; letter-spacing:.02em; }
+    body.print-rel #relTable tfoot { display:table-row-group; }
+    body.print-rel #relTable th { background:#eef0f4 !important; color:#333 !important; border-bottom:1px solid #999; padding:3px 4px; }
+    body.print-rel #relTable td { color:#111 !important; border-bottom:1px solid #ddd; padding:2.5px 4px; background:#fff !important; opacity:1 !important; }
+    body.print-rel #relTable tr.lv-mes td { background:#f3f4f7 !important; border-top:1px solid #bbb; }
+    body.print-rel #relTable td, body.print-rel #relTable tr.lv-tipo td { font-size:7.4px !important; }
+    body.print-rel #relTable tr.lv-tipo td { color:#444 !important; }
+    body.print-rel #relTable td.neg  { color:#b42318 !important; }
+    body.print-rel #relTable td.pos  { color:#067647 !important; }
+    body.print-rel #relTable td.warn { color:#b54708 !important; }
+    body.print-rel #relTable td.blu  { color:#1d4ed8 !important; }
+    body.print-rel #relTable tfoot td { background:#e8eaef !important; color:#111 !important; border-top:2px solid #666; padding:4px 5px; }
+    body.print-rel #relTable tr { break-inside:avoid; }
+    body.print-rel #relTable thead { display:table-header-group; }
+    body.print-rel .rel-tg { display:none; }
+    body.print-rel #relTable tr.grp th { font-size:7px; color:#111 !important; background:#e4e7ee !important; padding:3px 4px; }
+    body.print-rel #relTable tr.grp th span { color:#555 !important; }
+    body.print-rel #relTable tr.grp th.g1 { border-top:2px solid #1d4ed8; }
+    body.print-rel #relTable tr.grp th.g2 { border-top:2px solid #b54708; }
+    body.print-rel #relTable tr.grp th.g3 { border-top:2px solid #b42318; }
+    body.print-rel #relTable .g-start { border-left:1.5px solid #888 !important; }
+    body.print-rel #relTable td.hl { background:#fde8e8 !important; background-image:none !important; font-weight:800; font-size:8.4px !important;
+                                     border-left:1px solid #e8a5a5; border-right:1px solid #e8a5a5; }
+    body.print-rel #relTable tr.lv-mes td.hl { background:#f9d6d6 !important; }
+    body.print-rel #relTable tfoot td.hl { background:#f5c2c2 !important; }
+    body.print-rel #relTable th.hl { background:#f9d6d6 !important; color:#7a1010 !important; border-top:2px solid #b42318; border-left:1px solid #e8a5a5; border-right:1px solid #e8a5a5; }
+    body.print-rel #relTable tr.lv-emp td.desc  { padding-left:12px; }
+    body.print-rel #relTable tr.lv-tipo td.desc { padding-left:26px; }
+    body.print-rel .rel-parcial { color:#b54708; border-color:#b54708; }
+    body.print-rel .rel-notas { color:#444; font-size:8px; }
+  }
 </style>
 </head>
 <body>
@@ -337,6 +426,28 @@
     <div class="card">
       <div class="card-title"><strong>Previsto vs Recebido por Mês</strong><span class="tip-icon" data-title="Evolução Mensal" data-tip="Histórico mensal comparando o previsto com o recebido. A distância entre as barras azul e verde em cada mês representa a inadimplência.">i</span> <span style="font-size:.7rem;color:var(--muted)">todos os meses</span></div>
       <div class="chart-wrap"><canvas id="chartMensal"></canvas></div>
+    </div>
+
+    <div class="card" id="relCard">
+      <div class="card-title">
+        <span><strong>Detalhamento por Mês</strong><span class="tip-icon" data-title="Detalhamento por Mês" data-tip="Cada mês abre por empresa e cada empresa abre por tipo de receita (Mensalidade, Kids…). Respeita os filtros de Empresa e Tipo. Com mais de um mês selecionado, mostra só os meses escolhidos; caso contrário, mostra todos os meses até o atual.">i</span></span>
+        <div class="rel-actions">
+          <button class="rel-btn" onclick="relExpandir(true)">Expandir tudo</button>
+          <button class="rel-btn" onclick="relExpandir(false)">Recolher</button>
+          <button class="rel-btn primary" onclick="relImprimir()">Imprimir / PDF</button>
+        </div>
+      </div>
+      <div class="rel-print-head" id="relPrintHead"></div>
+      <div class="rel-scroll"><div id="relTable"></div></div>
+      <div class="rel-notas">
+        <b>① Receita do mês</b> — Previsto, Recebido (pago até hoje), Gap (previsto − recebido) e % Realização (recebido ÷ previsto).<br>
+        <b>② Como foi pago no mês</b> — <b>No prazo</b>: pago até o vencimento · <b>Atraso no mês</b>: pago após o vencimento, até o último dia do mês ·
+        <b>Inad. fech.</b>: não pago até o último dia do mês (R$ em <i>Aberto fech.</i>). As três porcentagens somam 100% do previsto.<br>
+        <b>③ Situação hoje</b> — <b>Recuperado</b>: recebido depois da virada do mês · <b>Aberto hoje</b>: ainda sem pagamento ·
+        <b>Inad. atual</b>: aberto hoje ÷ previsto já vencido. Aberto fech. − Recuperado = Aberto hoje.<br>
+        <span class="rel-parcial">parcial</span> mês corrente: bloco ② e Recuperado ainda não existem; inad. atual considera só parcelas vencidas até hoje.
+        No total, os indicadores do bloco ② consideram apenas meses encerrados.
+      </div>
     </div>
   </div>
 
@@ -745,6 +856,7 @@ function render() {
   const rMulti = getReceitaMulti(mesesAtivos, empresa);
   renderKPIs(empresa, mesesAtivos, rMulti);
   renderVisaoGeral(empresa, mesesAtivos, rMulti);
+  renderRelatorio();
   renderEvolucao(empresa);
   renderDetalhe(mesesAtivos, rMulti);
 }
@@ -1022,6 +1134,156 @@ function renderDetalhe(mesesArr, rMulti) {
 
 function changePage(dir) { detalhePage += dir; renderDetalhe(); }
 
+// ── Relatório Detalhamento por Mês (Mês → Empresa → Tipo) ───────────────────
+const REL_EMPS = ['SIGMA','SEL','MD'];
+const _relAbertos = new Set();   // chaves expandidas: 'm' (mês) e 'm|emp'
+
+function relMeses() {
+  const sel = _rGetMesesAtivos().filter(m => statusMes(m) !== 'futuro');
+  if (sel.length > 1) return sel;
+  return todosOsMeses().filter(m => statusMes(m) !== 'futuro');
+}
+function relEmps() {
+  const e = filtros.empresa;
+  return e === 'CONSOLIDADO' ? REL_EMPS : [e];
+}
+function relItens(m, emp) {
+  const it = DATA?.receitas?.[m]?.[emp]?.lancamentos || [];
+  return filtros.tipo === 'TODOS' ? it : it.filter(l => l.tipoGrupo === filtros.tipo);
+}
+// Métricas a partir de parcelas (podem ser de vários meses)
+function relCalc(itens) {
+  const hoje = hojeLocal();
+  let prev=0, rec=0, prevV=0, abV=0, prevF=0, abF=0, abHojeF=0, prazo=0, atrasoMes=0, temCorr=false;
+  for (const l of itens) {
+    const v = l.valorLiquido, m = (l.dataVenc||'').slice(0,7), st = statusMes(m);
+    prev += v; if (l.dataPag) rec += v;
+    if (l.dataVenc && l.dataVenc < hoje) { prevV += v; if (!l.dataPag) abV += v; }
+    if (st === 'fechado') {
+      prevF += v;
+      if (!(l.dataPag && l.dataPag <= m + '-31')) abF += v;
+      if (!l.dataPag) abHojeF += v;
+      if (l.dataPag && l.dataPag <= l.dataVenc) prazo += v;
+      else if (l.dataPag && l.dataPag <= m + '-31') atrasoMes += v;   // pagou depois do vencimento, ainda no mês
+    } else if (st === 'corrente') temCorr = true;
+  }
+  const pc = (a,b) => b ? a / b * 100 : null;
+  return {
+    prev, rec, gap: prev - rec, realiz: pc(rec, prev),
+    abF: prevF ? abF : null, inadF: pc(abF, prevF),
+    abV, inadA: pc(abV, prevV),
+    recup: prevF ? abF - abHojeF : null, prazo: pc(prazo, prevF), atrasoMes: pc(atrasoMes, prevF),
+    parcial: temCorr, soCorrente: temCorr && !prevF, n: itens.length
+  };
+}
+function relCorPct(v, bom, ruim, inverso) {      // inverso: maior = melhor
+  if (v == null) return 'zero';
+  if (inverso) return v >= bom ? 'pos' : v >= ruim ? 'warn' : 'neg';
+  return v <= bom ? 'pos' : v <= ruim ? 'warn' : 'neg';
+}
+function relCelulas(k) {
+  const nulo = '<td class="zero">—</td>';
+  const nuloX = x => `<td class="zero ${x||''}">—</td>`;
+  const brl = (v, cls, x='') => v == null ? nuloX(x) : `<td class="${Math.abs(v) < 0.005 ? 'zero' : cls} ${x}">${Math.abs(v) < 0.005 ? '—' : fmtBRL(v)}</td>`;
+  const pct = (v, cls, x='') => v == null ? nuloX(x) : `<td class="${cls} ${x}">${fmtPct(Math.round(v*100)/100)}</td>`;
+  const pctHL = (v, cls) => v == null ? '<td class="zero hl">—</td>' : `<td class="${cls} hl">${fmtPct(Math.round(v*100)/100)}</td>`;
+  // Bloco 1 · Receita do mês
+  return brl(k.prev,'blu') + brl(k.rec,'pos') + brl(k.gap,'warn')
+       + pct(k.realiz, relCorPct(k.realiz, 95, 85, true))
+  // Bloco 2 · Como foi pago dentro do mês (No prazo + Atraso no mês + Inad. fech. = 100%)
+       + pct(k.prazo, relCorPct(k.prazo, 85, 70, true), 'g-start')
+       + pct(k.atrasoMes, k.atrasoMes == null ? 'zero' : 'warn')
+       + pctHL(k.inadF, relCorPct(k.inadF, 3, 8))
+       + brl(k.abF,'neg')
+  // Bloco 3 · Situação hoje (Aberto fech. − Recuperado = Aberto hoje)
+       + brl(k.recup,'acc', 'g-start')
+       + brl(k.abV,'neg')
+       + pctHL(k.inadA, relCorPct(k.inadA, 3, 8));
+}
+function relToggle(key) { _relAbertos.has(key) ? _relAbertos.delete(key) : _relAbertos.add(key); renderRelatorio(); }
+function relExpandir(on) {
+  _relAbertos.clear();
+  if (on) for (const m of relMeses()) { _relAbertos.add(m); for (const e of relEmps()) _relAbertos.add(m+'|'+e); }
+  renderRelatorio();
+}
+
+function renderRelatorio() {
+  const el = document.getElementById('relTable'); if (!el || !DATA) return;
+  const meses = relMeses(), emps = relEmps();
+  const variasEmp = emps.length > 1;
+  const tg = (key, aberto) => `<span class="rel-tg" onclick="relToggle('${key}')">${aberto ? '−' : '+'}</span>`;
+  const ph = '<span class="rel-tg ph">+</span>';
+  let rows = '', todos = [];
+
+  for (const m of meses) {
+    const porEmp = emps.map(e => [e, relItens(m, e)]).filter(([,it]) => it.length);
+    const itM = porEmp.flatMap(([,it]) => it);
+    if (!itM.length) continue;
+    todos = todos.concat(itM);
+    const kM = relCalc(itM), abM = _relAbertos.has(m);
+    const tag = statusMes(m) === 'corrente' ? '<span class="rel-parcial">parcial</span>' : '';
+    rows += `<tr class="lv-mes"><td class="desc">${tg(m, abM)}${formatMes(m)}${tag}</td>${relCelulas(kM)}</tr>`;
+    if (!abM) continue;
+
+    for (const [e, itE] of porEmp) {
+      const keyE = m + '|' + e;
+      // tipos dentro da empresa
+      const tipos = {};
+      itE.forEach(l => { const t = l.tipoReceita || 'Outros'; (tipos[t] = tipos[t] || []).push(l); });
+      const listaT = Object.entries(tipos).sort((a,b) => b[1].reduce((s,l)=>s+l.valorLiquido,0) - a[1].reduce((s,l)=>s+l.valorLiquido,0));
+      const abE = _relAbertos.has(keyE);
+      const dot = `<span class="emp-dot" style="background:${EMP_COLORS[e]||'#888'}"></span>`;
+      rows += `<tr class="lv-emp"><td class="desc">${tg(keyE, abE)}${dot}${e}</td>${relCelulas(relCalc(itE))}</tr>`;
+      if (!abE) continue;
+      for (const [t, itT] of listaT)
+        rows += `<tr class="lv-tipo"><td class="desc">${ph}${t}</td>${relCelulas(relCalc(itT))}</tr>`;
+    }
+  }
+
+  if (!rows) { el.innerHTML = '<div class="empty">Sem dados para os filtros selecionados.</div>'; return; }
+  const kT = relCalc(todos);
+  const rot = meses.length ? `Total acumulado · ${formatMes(meses[0])} a ${formatMes(meses[meses.length-1])}` : 'Total';
+  el.innerHTML = `<table>
+    <thead>
+      <tr class="grp">
+        <th rowspan="2" style="text-align:left;vertical-align:bottom">Mês / Empresa / Tipo</th>
+        <th colspan="4" class="g1">① Receita do mês</th>
+        <th colspan="4" class="g2 g-start">② Como foi pago no mês <span>· no prazo + atraso + inad. = 100%</span></th>
+        <th colspan="3" class="g3 g-start">③ Situação hoje <span>· aberto fech. − recuperado = aberto hoje</span></th>
+      </tr>
+      <tr>
+        <th>Previsto</th><th>Recebido</th><th>Gap</th><th>% Realiz.</th>
+        <th class="g-start">% No prazo</th><th>% Atraso no mês</th><th class="hl">% Inad. fech.</th><th>Aberto fech.</th>
+        <th class="g-start">Recuperado</th><th>Aberto hoje</th><th class="hl">% Inad. atual</th>
+      </tr>
+    </thead>
+    <tbody>${rows}</tbody>
+    <tfoot><tr><td class="desc">${rot}</td>${relCelulas(kT)}</tr></tfoot>
+  </table>`;
+
+  // Cabeçalho que só aparece na impressão
+  const empTxt = filtros.empresa === 'CONSOLIDADO' ? 'Consolidado (' + [..._rEmpsSel].sort().join(', ') + ')' : filtros.empresa;
+  const tipoTxt = filtros.tipo === 'TODOS' ? 'Todos os tipos' : filtros.tipo;
+  const ger = DATA.geradoEm ? new Date(DATA.geradoEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+  document.getElementById('relPrintHead').innerHTML =
+    `<h1>Receitas — Detalhamento por Mês · Grupo Einstein Palmas</h1>
+     <div>Empresa: ${empTxt} · Tipo: ${tipoTxt} · Data-base: ${hojeDDMM()}/${hojeLocal().slice(0,4)} · Dados atualizados em ${ger}</div>`;
+}
+
+let _relAntesImpressao = null;
+function relImprimir() {
+  _relAntesImpressao = new Set(_relAbertos);
+  relExpandir(true);
+  document.body.classList.add('print-rel');
+  setTimeout(() => window.print(), 50);
+}
+window.addEventListener('afterprint', () => {
+  if (!document.body.classList.contains('print-rel')) return;
+  document.body.classList.remove('print-rel');
+  if (_relAntesImpressao) { _relAbertos.clear(); _relAntesImpressao.forEach(k => _relAbertos.add(k)); _relAntesImpressao = null; }
+  renderRelatorio();
+});
+
 // ── Chart helpers ──────────────────────────────────────────────────────────
 const TOOLTIP = {
   backgroundColor:'#1a1e2a', borderColor:'#252b3b', borderWidth:1,
@@ -1068,7 +1330,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
     const { empresa } = filtros;
     const mesesAtivos = _rGetMesesAtivos();
     const rMulti = getReceitaMulti(mesesAtivos, empresa);
-    if (btn.dataset.tab==='tab-visao')    { renderKPIs(empresa, mesesAtivos, rMulti); renderVisaoGeral(empresa, mesesAtivos, rMulti); }
+    if (btn.dataset.tab==='tab-visao')    { renderKPIs(empresa, mesesAtivos, rMulti); renderVisaoGeral(empresa, mesesAtivos, rMulti); renderRelatorio(); }
     if (btn.dataset.tab==='tab-evolucao') renderEvolucao(empresa);
     if (btn.dataset.tab==='tab-detalhe')  renderDetalhe(mesesAtivos, rMulti);
   });
