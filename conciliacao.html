@@ -322,7 +322,7 @@ nav .sep{color:#2a3040}
   <div id="dias-container"></div>
 </div>
 
-<script src="bi_data.js"></script>
+<script src="bi_data.js?v=2026101201"></script>
 <script>
 const DRIVE_FILE_ID = '1uHgfvF8CU2qJSbYjv_MtmgRxJFJzJR-Z';
 // ─── FONTE DE DADOS ────────────────────────────────────────────────────────
@@ -387,6 +387,10 @@ function init() {
   const selMes = document.getElementById('sel-mes');
   selMes.innerHTML = meses.map(m => `<option value="${m}">${formatMes(m)}</option>`).join('');
 
+  // Pares débito/estorno: mesma regra do Fluxo (bi_data.js). Os débitos estornados
+  // saem do extrato para que o "Extrato" daqui = "Saídas" do Fluxo de Caixa.
+  if (typeof BIData.marcarEstornos === 'function') BIData.marcarEstornos(DATA._lancamentosCaixa || []);
+
   // Detectar se _lancamentosProesc existe
   if (!DATA._lancamentosProesc) {
     document.getElementById('aviso-campo').style.display = '';
@@ -434,6 +438,7 @@ function conciliar(mes, empresa, banco) {
   const extrato = (DATA._lancamentosCaixa || []).filter(l => {
     if (!l.data || l.data.substring(0,7) !== mes) return false;
     if (l.tipo !== 'Operacional') return false;
+    if (l._estornoPar) return false;              // débito anulado por estorno (igual ao Fluxo)
     if (parseFloat(l.valor) >= 0) return false;
     if (empresa !== 'TODAS' && l.empresa !== empresa) return false;
     if (banco   !== 'TODOS' && l.banco   !== banco  ) return false;

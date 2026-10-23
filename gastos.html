@@ -620,10 +620,20 @@ async function _fetchJSON() { return BIData.load(); }
 
 
 const EMPRESAS = ['MD','SEL','SIGMA'];
-const MESES_LABEL = {
-  '2026-01': 'jan/26', '2026-02': 'fev/26', '2026-03': 'mar/26',
-  '2026-04': 'abr/26', '2026-05': 'mai/26'
-};
+// Rótulo de mês genérico ('2026-09' → 'set/26') — vale para qualquer mês novo
+const _NOMES_MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MESES_LABEL = new Proxy({}, { get: (_, m) => {
+  const [a, mo] = String(m).split('-');
+  return (a && mo && _NOMES_MES[+mo - 1]) ? _NOMES_MES[+mo - 1] + '/' + a.slice(2) : undefined;
+}});
+
+// Encargos de mensalidade (multas/juros pagos por alunos) são RECEITA.
+// Proteção para JSONs gerados antes da correção no Codigo.gs (montarEstruturaGastos).
+const CATEGORIA_ENCARGOS = 'MULTAS E JUROS RECEBIDOS';
+function _ehEncargoReceita(i) {
+  const cat = String(i.categoriaProesc || i.categoria || '').trim().toUpperCase();
+  return cat === CATEGORIA_ENCARGOS;
+}
 
 let DATA = null;
 let charts = {};
@@ -743,10 +753,10 @@ function getDetalheMult(meses, empresas) {
     empresas.forEach(emp => {
       const arr = DATA?.gastosDetalhe?.[mes]?.[emp];
       if (arr && arr.length) {
-        out.push(...arr.map(i => ({...i, empresa: i.empresa || emp, _mes: mes})));
+        out.push(...arr.filter(i => !_ehEncargoReceita(i)).map(i => ({...i, empresa: i.empresa || emp, _mes: mes})));
         return;
       }
-      const fallback = DATA?.estruturaGastos?.[mes]?.[emp] || [];
+      const fallback = (DATA?.estruturaGastos?.[mes]?.[emp] || []).filter(i => !_ehEncargoReceita(i));
       fallback.forEach(i => {
         out.push({
           data: '', empresa: emp, _mes: mes,
