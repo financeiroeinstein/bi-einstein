@@ -13,6 +13,8 @@
    • BIData.regenerar(): disparo + acompanhamento do reprocessamento
      (lê status do servidor: agendado / rodando / ok / erro)
    • Regras compartilhadas: empréstimo e pares débito/estorno (ver abaixo)
+   • load({ porAno: 'caixa' | 'receitas' }): entrega só o ano escolhido e
+     cria o seletor "Ano" na página (ver FILTRO DE ANO). Sem porAno, vem tudo.
    ════════════════════════════════════════════════════════════════ */
 (function () {
   const AS_EXEC  = 'https://script.google.com/macros/s/AKfycbxb6AWl5weYzZjR9uveLtUG8HhLYIIw3GasBSZZpGbcUnv6vKK792GD4nDBDqk3yF43/exec';
@@ -130,7 +132,7 @@
   const FRESH_URL = /[?&]fresh=1\b/.test(location.search);
   let emVoo = null; // evita buscas duplicadas na mesma página
 
-  async function load(opts) {
+  async function carregar(opts) {
     const force = (opts && opts.force) || FRESH_URL;
     if (emVoo && !force) return emVoo;
     emVoo = (async () => {
@@ -150,6 +152,86 @@
       }
     })();
     try { return await emVoo; } finally { emVoo = null; }
+  }
+
+  /* ── FILTRO DE ANO ───────────────────────────────────────────────────────
+     As páginas somam "todos os meses" que recebem. Aqui elas recebem só os
+     meses do ano escolhido, então nenhum total mistura dois anos.
+     • Anos oferecidos: os que têm extrato ('caixa') ou parcelas ('receitas')
+     • Abre no ano atual; se ele ainda não tem dados, no último que tem
+     • A escolha vale para todas as páginas até fechar a aba do navegador   */
+  const ANO_KEY = 'bi_einstein_ano';
+
+  function anosDe(d, base) {
+    const meses = base === 'receitas' ? Object.keys(d.receitas || {}) : (d.mesesDisponiveis || []);
+    return [...new Set(meses.map(m => m.slice(0, 4)))].sort();
+  }
+  function anoEscolhido(anos) {
+    let salvo = null;
+    try { salvo = sessionStorage.getItem(ANO_KEY); } catch (_) {}
+    if (anos.includes(salvo)) return salvo;
+    const atual = String(new Date().getFullYear());
+    return anos.filter(a => a <= atual).pop() || anos[0];
+  }
+
+  // Cópia do JSON só com o ano: corta todo mapa 'AAAA-MM' e as listas de lançamentos
+  function recortarAno(d, ano) {
+    const r = Object.assign({}, d);
+    for (const k of Object.keys(d)) {
+      const v = d[k];
+      if (k === 'agendaFutura') continue;            // agenda não é resultado do ano
+      if (k === 'mesesDisponiveis') r[k] = v.filter(m => m.startsWith(ano));
+      else if (k === '_lancamentosCaixa') {
+        // Estorno em janeiro de um débito de dezembro: acha o par antes de cortar
+        marcarEstornos(v);
+        const anosPar = {};
+        v.forEach(l => { if (l._estornoPar) (anosPar[l._estornoPar] = anosPar[l._estornoPar] || new Set()).add((l.data || '').slice(0, 4)); });
+        r[k] = v.filter(l => (l.data || '').startsWith(ano)).map(l =>
+          l._estornoPar && anosPar[l._estornoPar].size > 1 ? Object.assign({}, l, { _estornoPar: 'V' + l._estornoPar, _estornoVirada: true }) : l);
+      }
+      else if (k === '_lancamentosProesc') r[k] = v.filter(l => (l.anoMes || l.data || '').startsWith(ano));
+      else if (v && typeof v === 'object' && !Array.isArray(v)) {
+        const ks = Object.keys(v);
+        if (ks.length && ks.every(m => /^\d{4}-\d{2}$/.test(m)))
+          r[k] = Object.fromEntries(ks.filter(m => m.startsWith(ano)).map(m => [m, v[m]]));
+      }
+    }
+    return r;
+  }
+
+  function seletorAno(anos, ano) {
+    if (document.getElementById('biAno')) return;
+    const barra = document.querySelector('.filters, .toolbar');
+    if (!barra) return;
+    const w = document.createElement('div');
+    w.style.cssText = 'display:flex;flex-direction:column;flex:0 0 auto;gap:.3rem';
+    if (barra.classList.contains('toolbar')) w.style.cssText = 'display:flex;align-items:center;gap:10px';
+    w.innerHTML = '<label for="biAno" style="font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)">Ano</label>' +
+      '<select id="biAno" style="background:var(--surface2);border:1px solid var(--accent);color:var(--text);' +
+      'font:600 .85rem inherit;font-family:inherit;padding:.45rem .7rem;border-radius:7px;cursor:pointer">' +
+      anos.map(a => '<option' + (a === ano ? ' selected' : '') + '>' + a + '</option>').join('') + '</select>';
+    w.querySelector('select').onchange = e => {
+      try { sessionStorage.setItem(ANO_KEY, e.target.value); } catch (_) {}
+      location.reload();
+    };
+    barra.prepend(w);
+    if (getComputedStyle(barra).display === 'grid') {     // telas largas: uma coluna estreita a mais
+      const st = document.createElement('style');
+      barra.classList.add('bi-com-ano');
+      st.textContent = '@media (min-width:901px){.filters.bi-com-ano{grid-template-columns:100px repeat(' +
+        (barra.children.length - 1) + ',minmax(150px,1fr))}}';
+      document.head.appendChild(st);
+    }
+  }
+
+  async function load(opts) {
+    const d = await carregar(opts);
+    if (!opts || !opts.porAno) return d;
+    const anos = anosDe(d, opts.porAno);
+    if (!anos.length) return d;
+    const ano = anoEscolhido(anos);
+    seletorAno(anos, ano);
+    return recortarAno(d, ano);
   }
 
   // Só o carimbo "geradoEm" — backend novo responde com payload mínimo;
@@ -218,15 +300,15 @@
   // Marca os pares no próprio array (idempotente). Retorna a quantidade de pares.
   function marcarEstornos(lancs) {
     if (!Array.isArray(lancs)) return 0;
-    lancs.forEach(l => { delete l._estornoPar; });
+    lancs.forEach(l => { if (!l._estornoVirada) delete l._estornoPar; });   // par com o outro ano já vem marcado
     const debitos = {};   // chave → débitos candidatos
     lancs.forEach(l => {
-      if (!(l.valor < 0)) return;
+      if (!(l.valor < 0) || l._estornoPar) return;
       const k = [l.empresa, l.banco, l.tipo, _cent(l.valor), _chaveHist(l.historico)].join('|');
       (debitos[k] = debitos[k] || []).push(l);
     });
     const creditos = lancs
-      .filter(l => l.valor > 0 && _chaveHist(l.historico).startsWith('ESTORNO'))
+      .filter(l => l.valor > 0 && !l._estornoPar && _chaveHist(l.historico).startsWith('ESTORNO'))
       .sort((a, b) => (a.data || '').localeCompare(b.data || ''));
     let n = 0;
     for (const c of creditos) {

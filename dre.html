@@ -409,7 +409,7 @@
   </div>
 </div>
 
-<script src="bi_data.js"></script>
+<script src="bi_data.js?v=2026122001"></script>
 <script>
 // ── CONFIG ──────────────────────────────────────────────────────────────────
 const DRIVE_FILE_ID = '1uHgfvF8CU2qJSbYjv_MtmgRxJFJzJR-Z';
@@ -432,17 +432,19 @@ function _fetchTimeout(url, ms=10000) {
   });
 }
 
-async function _fetchJSON() { return BIData.load(); }
+async function _fetchJSON() { return BIData.load({ porAno: 'caixa' }); }   // só o ano escolhido (bi_data.js)
 // ────────────────────────────────────────────────────────────────────────────
 
 
 // (PROXIES substituídos por _fetchJSON — veja bloco abaixo)
 
 
-const MESES_LABEL = {
-  '2026-01': 'jan/26', '2026-02': 'fev/26', '2026-03': 'mar/26',
-  '2026-04': 'abr/26', '2026-05': 'mai/26'
-};
+// Rótulo de mês genérico ('2026-09' → 'set/26') — vale para qualquer mês novo (igual a Gastos)
+const _NOMES_MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MESES_LABEL = new Proxy({}, { get: (_, m) => {
+  const [a, mo] = String(m).split('-');
+  return (a && mo && _NOMES_MES[+mo - 1]) ? _NOMES_MES[+mo - 1] + '/' + a.slice(2) : undefined;
+}});
 
 const fmt  = v => v == null ? '—' : 'R$ ' + Math.abs(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
 const fmtK = v => v == null ? '—' : (Math.abs(v) >= 1000

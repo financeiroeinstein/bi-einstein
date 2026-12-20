@@ -316,7 +316,7 @@ tbody td:first-child{text-align:left;font-family:var(--font-head)}
   </div>
 </div>
 
-<script src="bi_data.js"></script>
+<script src="bi_data.js?v=2026122001"></script>
 <script>
 /* ═══════════════════════════════════════════════════════
    FETCH
@@ -328,7 +328,7 @@ const _DRIVE_PROXIES = [
   id => `https://corsproxy.io/?${encodeURIComponent(`https://drive.google.com/uc?export=download&id=${id}`)}`,
   id => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(`https://drive.google.com/uc?export=download&id=${id}`)}`
 ];
-async function _fetchJSON() { return BIData.load(); }
+async function _fetchJSON() { return BIData.load({ porAno: 'caixa' }); }   // só o ano escolhido (bi_data.js)
 
 /* ═══════════════════════════════════════════════════════
    UTILITÁRIOS

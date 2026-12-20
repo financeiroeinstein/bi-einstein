@@ -509,7 +509,7 @@
 
 </div>
 
-<script src="bi_data.js"></script>
+<script src="bi_data.js?v=2026122001"></script>
 <script>
 const DRIVE_FILE_ID = '1uHgfvF8CU2qJSbYjv_MtmgRxJFJzJR-Z';
 // ─── FONTE DE DADOS ────────────────────────────────────────────────────────
@@ -531,7 +531,7 @@ function _fetchTimeout(url, ms=10000) {
   });
 }
 
-async function _fetchJSON() { return BIData.load(); }
+async function _fetchJSON() { return BIData.load({ porAno: 'receitas' }); }   // só o ano escolhido (bi_data.js)
 // ────────────────────────────────────────────────────────────────────────────
 
 const _TS = Date.now();
@@ -695,7 +695,9 @@ function _updateRMesLabel() {
 }
 
 function pickerRMesAll()  { todosOsMeses().forEach(m=>_rMesesSel.add(m)); _updateRMesLabel(); filtros.mes=_rGetMes(); render(); }
-function pickerRMesLast() { _rMesesSel.clear(); const m=todosOsMeses().pop(); if(m)_rMesesSel.add(m); _updateRMesLabel(); filtros.mes=_rGetMes(); render(); }
+// Mês de abertura: o atual; sem ele, o último já iniciado; num ano que ainda não começou, o primeiro
+function mesInicial() { const t=todosOsMeses(), ini=t.filter(m=>m<=mesAtualLocal()); return ini.length ? ini[ini.length-1] : t[0]; }
+function pickerRMesLast() { _rMesesSel.clear(); const m=mesInicial(); if(m)_rMesesSel.add(m); _updateRMesLabel(); filtros.mes=_rGetMes(); render(); }
 function pickerRMesClear(){ pickerRMesLast(); }
 
 // ── Dropdowns ─────────────────────────────────────────────────────────────
@@ -1350,9 +1352,9 @@ async function loadData() {
     const dt = new Date(DATA.geradoEm);
     document.getElementById('lastUpdate').textContent =
       'Atualizado em '+dt.toLocaleDateString('pt-BR')+' às '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-    // Seleciona o mês mais recente por padrão
+    // Abre no mês atual
     const meses = todosOsMeses();
-    if (meses.length) _rMesesSel.add(meses[meses.length-1]);
+    if (meses.length) _rMesesSel.add(mesInicial());
     filtros.mes     = _rGetMes();
     filtros.empresa = _rGetEmpresa();
     _buildREmpPicker();

@@ -590,7 +590,7 @@
   </div>
 </div>
 
-<script src="bi_data.js"></script>
+<script src="bi_data.js?v=2026122001"></script>
 <script>
 const DRIVE_FILE_ID = '1uHgfvF8CU2qJSbYjv_MtmgRxJFJzJR-Z';
 // ─── FONTE DE DADOS ────────────────────────────────────────────────────────
@@ -612,7 +612,7 @@ function _fetchTimeout(url, ms=10000) {
   });
 }
 
-async function _fetchJSON() { return BIData.load(); }
+async function _fetchJSON() { return BIData.load({ porAno: 'caixa' }); }   // só o ano escolhido (bi_data.js)
 // ────────────────────────────────────────────────────────────────────────────
 
 
